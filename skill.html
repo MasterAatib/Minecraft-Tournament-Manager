@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skill Randomizer · Minecraft Tournament Manager</title>
+<meta name="description" content="Standalone player-skill randomizer for the Minecraft Tournament Manager. Add players and skills, randomize pairings, save in your browser, and print a PDF.">
+<meta name="theme-color" content="#07060f">
+<link rel="canonical" href="https://masteraatib.github.io/Minecraft-Tournament-Manager/skill-randomizer.html">
+
+<!-- Open Graph / social preview -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Minecraft Tournament Manager">
+<meta property="og:title" content="Skill Randomizer · Minecraft Tournament Manager">
+<meta property="og:description" content="Assign a random skill or item to every player in your Minecraft tournament. Add players and skills, hit Randomize and print a PDF. Free, saved in your browser.">
+<meta property="og:url" content="https://masteraatib.github.io/Minecraft-Tournament-Manager/skill-randomizer.html">
+<meta property="og:image" content="https://masteraatib.github.io/Minecraft-Tournament-Manager/images/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1344">
+<meta property="og:image:height" content="756">
+<meta property="og:image:alt" content="Minecraft Tournament Manager banner with a sample bracket, stats and a tournament champion">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Skill Randomizer · Minecraft Tournament Manager">
+<meta name="twitter:description" content="Assign a random skill or item to every player in your Minecraft tournament. Add players and skills, hit Randomize and print a PDF. Free, saved in your browser.">
+<meta name="twitter:image" content="https://masteraatib.github.io/Minecraft-Tournament-Manager/images/og-image.jpg">
+<meta name="twitter:image:alt" content="Minecraft Tournament Manager banner with a sample bracket, stats and a tournament champion">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23120e24'/%3E%3Crect x='14' y='14' width='36' height='36' rx='4' fill='%23a855f7'/%3E%3Crect x='24' y='24' width='16' height='16' rx='2' fill='%2322d3ee'/%3E%3C/svg%3E">
+<style>
+/* ============================================================
+   1. DESIGN TOKENS — matched to Minecraft Tournament Manager
+   ============================================================ */
+:root{
+  --bg:#07060f;
+  --panel:rgba(18,14,36,.86);
+  --border:rgba(139,92,246,.22);
+  --border-strong:rgba(139,92,246,.55);
+  --text:#ece9ff;
+  --muted:#9d95c9;
+  --purple:#a855f7;
+  --blue:#3b82f6;
+  --electric:#22d3ee;
+  --green:#34d399;
+  --amber:#fbbf24;
+  --red:#f43f5e;
+  --line:rgba(139,92,246,.42);
+  --radius:16px;
+  --shadow:0 18px 44px rgba(0,0,0,.45);
+  --font:"Segoe UI",Inter,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  min-height:100vh;min-height:100dvh;
+  font-family:var(--font);color:var(--text);line-height:1.55;
+  background:
+    radial-gradient(1100px 620px at 12% -12%,rgba(88,28,160,.5) 0%,transparent 60%),
+    radial-gradient(900px 520px at 92% -6%,rgba(6,60,90,.5) 0%,transparent 58%),
+    var(--bg);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(139,92,246,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(139,92,246,.045) 1px,transparent 1px);
+  background-size:52px 52px;
+  mask-image:radial-gradient(circle at 50% 20%,#000 0%,transparent 78%);
+  -webkit-mask-image:radial-gradient(circle at 50% 20%,#000 0%,transparent 78%);
+}
+h1,h2,h3,h4{margin:0;line-height:1.2;font-weight:800;letter-spacing:-.015em}
+p{margin:0}
+button{font-family:inherit}
+.skip-link{position:absolute;left:-9999px;top:0;background:var(--purple);color:#fff;padding:10px 16px;border-radius:0 0 10px 0;z-index:999}
+.skip-link:focus{left:0}
+
+/* ============================================================
+   2. HEADER
+   ============================================================ */
+.site-header{
+  position:sticky;top:0;z-index:60;
+  display:flex;flex-wrap:wrap;align-items:center;gap:12px;
+  padding:calc(12px + var(--safe-top)) clamp(14px,3vw,34px) 12px;
+  background:rgba(7,6,15,.88);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto;color:inherit;text-decoration:none}
+.brand-mark{
+  display:grid;place-items:center;width:40px;height:40px;border-radius:11px;
+  font-size:19px;color:#fff;
+  background:linear-gradient(135deg,var(--purple),var(--blue) 55%,var(--electric));
+  box-shadow:0 0 24px rgba(139,92,246,.5);
+}
+.brand-text h1{font-size:15px;letter-spacing:.01em}
+.brand-text p{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.16em}
+.header-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ============================================================
+   3. BUTTONS
+   ============================================================ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:11px 18px;border-radius:11px;border:1px solid transparent;
+  font-size:14px;font-weight:700;cursor:pointer;
+  transition:transform .16s,box-shadow .16s,background .16s,border-color .16s,opacity .16s;
+  white-space:nowrap;text-decoration:none;
+}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.42;cursor:not-allowed;transform:none!important}
+.btn-primary{background:linear-gradient(135deg,var(--purple),var(--blue));color:#fff;box-shadow:0 10px 26px rgba(139,92,246,.36)}
+.btn-primary:hover:not(:disabled){box-shadow:0 14px 34px rgba(139,92,246,.55)}
+.btn-accent{background:linear-gradient(135deg,var(--electric),var(--blue));color:#04121a;box-shadow:0 10px 26px rgba(34,211,238,.32)}
+.btn-accent:hover:not(:disabled){box-shadow:0 14px 34px rgba(34,211,238,.5)}
+.btn-ghost{background:rgba(139,92,246,.1);border-color:var(--border);color:var(--text)}
+.btn-ghost:hover:not(:disabled){background:rgba(139,92,246,.2);border-color:var(--border-strong)}
+.btn-danger{background:rgba(244,63,94,.14);border-color:rgba(244,63,94,.45);color:#ffb3c1}
+.btn-danger:hover:not(:disabled){background:rgba(244,63,94,.26)}
+.btn-sm{padding:7px 12px;font-size:12.5px;border-radius:9px}
+
+/* ============================================================
+   4. LAYOUT
+   ============================================================ */
+main{padding:0 clamp(14px,3vw,34px) 80px;max-width:1400px;margin:0 auto}
+.section{padding-top:36px;scroll-margin-top:92px}
+.section-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:16px}
+.section-head h2{font-size:clamp(19px,3vw,26px)}
+.section-sub{color:var(--muted);font-size:13.5px;flex:1 1 260px}
+.panel{
+  background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
+  padding:clamp(16px,2.4vw,24px);box-shadow:var(--shadow);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;align-items:start}
+h3{font-size:16px;margin-bottom:14px}
+.hint{font-size:12.5px;color:var(--muted);margin-top:10px}
+.hint.error{color:#ffb3c1}
+.hint.ok{color:var(--green)}
+
+/* ============================================================
+   5. HERO
+   ============================================================ */
+.hero{position:relative;overflow:hidden;margin-top:24px}
+.hero::after{
+  content:"";position:absolute;inset:-40% -10% auto auto;width:380px;height:380px;border-radius:50%;
+  background:radial-gradient(circle,rgba(139,92,246,.32),transparent 65%);pointer-events:none;
+}
+.eyebrow{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--electric);font-weight:800;margin-bottom:10px}
+.hero h2{font-size:clamp(26px,4.5vw,42px);letter-spacing:-.03em;margin-bottom:12px}
+.lede{color:var(--muted);max-width:68ch;font-size:15px}
+
+/* ============================================================
+   6. FORM
+   ============================================================ */
+.field{display:block;margin-bottom:14px}
+.field>span{display:block;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+input[type=text],select{
+  width:100%;padding:11px 13px;border-radius:11px;border:1px solid var(--border);
+  background:rgba(8,6,20,.75);color:var(--text);font-size:14px;font-family:inherit;
+  transition:border-color .18s,box-shadow .18s;
+}
+input[type=text]:focus,select:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 3px rgba(139,92,246,.22)}
+input[type=text].invalid{border-color:var(--red);box-shadow:0 0 0 3px rgba(244,63,94,.18)}
+.inline-form{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;margin-bottom:14px}
+.inline-form .field{margin-bottom:0}
+
+/* ============================================================
+   7. COUNT BAR / PILLS
+   ============================================================ */
+.count-bar{
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;
+  background:rgba(139,92,246,.09);border:1px solid var(--border);font-size:13px;margin-bottom:14px;
+}
+.count-bar b{font-size:16px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.pill-ok{background:rgba(52,211,153,.16);color:var(--green);border:1px solid rgba(52,211,153,.4)}
+.pill-bad{background:rgba(244,63,94,.16);color:#ffb3c1;border:1px solid rgba(244,63,94,.4)}
+.pill-info{background:rgba(59,130,246,.16);color:#a8c8ff;border:1px solid rgba(59,130,246,.4)}
+.match-actions{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+
+/* ============================================================
+   8. CONTESTANT LIST
+   ============================================================ */
+.contestant-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto}
+.contestant-item{
+  display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;
+  background:rgba(139,92,246,.07);border:1px solid var(--border);
+  transition:border-color .2s,background .2s;
+}
+.contestant-item:hover{border-color:var(--border-strong);background:rgba(139,92,246,.13)}
+.ci-avatar{
+  width:38px;height:38px;border-radius:10px;flex:0 0 auto;display:grid;place-items:center;
+  font-weight:800;font-size:14px;color:#fff;
+  background:linear-gradient(135deg,var(--purple),var(--blue));border:1px solid rgba(255,255,255,.14);
+}
+.ci-info{flex:1;min-width:0}
+.ci-info b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci-actions{display:flex;gap:6px}
+.icon-btn{
+  width:32px;height:32px;display:grid;place-items:center;border-radius:9px;cursor:pointer;
+  background:rgba(139,92,246,.12);border:1px solid var(--border);color:var(--text);font-size:14px;
+  transition:background .18s,border-color .18s;
+}
+.icon-btn:hover{background:rgba(139,92,246,.3);border-color:var(--border-strong)}
+.icon-btn.danger:hover{background:rgba(244,63,94,.3);border-color:rgba(244,63,94,.6)}
+.empty-state{padding:26px 18px;text-align:center;color:var(--muted);font-size:14px}
+
+/* ============================================================
+   9. MATCHUP CARDS
+   ============================================================ */
+.matchup-area{margin-top:16px}
+.matchup-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.matchup-card{
+  display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:13px;
+  background:rgba(10,8,24,.6);border:1px solid var(--border);
+  transition:border-color .2s,box-shadow .2s;
+}
+.matchup-card:hover{border-color:var(--border-strong);box-shadow:0 0 22px rgba(34,211,238,.08)}
+.matchup-player{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
+.matchup-player b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.matchup-arrow{color:var(--electric);font-weight:800;font-size:15px;flex:0 0 auto}
+.matchup-skill{
+  font-size:12.5px;font-weight:800;padding:7px 12px;border-radius:9px;
+  background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.35);
+  color:#a5f3fc;word-break:break-word;max-width:55%;
+}
+
+/* ============================================================
+   10. PRINT AREA — hidden on screen
+   ============================================================ */
+#print-area{display:none}
+
+/* footer */
+.site-footer{
+  padding:24px clamp(14px,3vw,34px) calc(24px + var(--safe-bottom));
+  text-align:center;color:var(--muted);font-size:12.5px;
+  border-top:1px solid var(--border);
+}
+.site-footer a{color:var(--electric);text-decoration:none;font-weight:600}
+.site-footer a:hover{text-decoration:underline}
+
+/* ============================================================
+   11. RESPONSIVE
+   ============================================================ */
+@media (max-width:560px){
+  .inline-form{grid-template-columns:1fr}
+  .inline-form .btn{width:100%}
+  .matchup-card{flex-wrap:wrap}
+  .matchup-skill{max-width:100%}
+  .match-actions{width:100%;margin-left:0}
+  .match-actions .btn{flex:1}
+}
+
+/* ============================================================
+   12. PRINT
+   ============================================================ */
+@media print{
+  @page{size:A4 portrait;margin:14mm}
+  body{background:#fff!important;color:#000!important}
+  body::before{display:none}
+  .site-header,.site-footer,.skip-link{display:none!important}
+  main{padding:0!important;max-width:none!important;margin:0!important}
+  main > *:not(#print-area){display:none!important}
+  #print-area{display:block!important}
+  #print-area h1{font-size:20px;margin-bottom:4px;color:#000}
+  .print-meta{font-size:11.5px;color:#333;margin-bottom:14px}
+  .print-table{width:100%;border-collapse:collapse;font-size:12.5px;color:#000}
+  .print-table th,.print-table td{border:1px solid #999;padding:7px 9px;text-align:left;vertical-align:top}
+  .print-table th{background:#f3f4f6;font-weight:700}
+  .print-table tr{page-break-inside:avoid}
+  .print-table thead{display:table-header-group}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <a class="brand" href="index.html" aria-label="Skill Randomizer, back to Minecraft Tournament Manager">
+    <span class="brand-mark" aria-hidden="true">◈</span>
+    <div class="brand-text">
+      <h1>Skill Randomizer</h1>
+      <p>Minecraft Tournament Manager · Extension</p>
+    </div>
+  </a>
+  <div class="header-actions">
+    <a class="btn btn-ghost btn-sm" href="index.html">← Tournament Manager</a>
+    <button id="btn-reset" class="btn btn-danger btn-sm" type="button">Reset</button>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- HERO -->
+  <div class="hero panel">
+    <p class="eyebrow">Player × Skill Draw</p>
+    <h2>Assign a skill or item to every player</h2>
+    <p class="lede">
+      Add your roster and your skill pool. The draw pairs each player with one random skill.
+      At least as many skills as players are required. Your roster, pool, and draw are saved
+      in this browser — clearing site data removes them.
+    </p>
+  </div>
+
+  <!-- INPUTS -->
+  <div class="section">
+    <div class="grid-2">
+
+      <!-- PLAYERS -->
+      <section class="panel" aria-labelledby="players-heading">
+        <h3 id="players-heading">Players <span class="pill pill-info" id="player-pill">0</span></h3>
+        <form id="player-form" class="inline-form" autocomplete="off">
+          <label class="field">
+            <span>Player name</span>
+            <input type="text" id="player-input" placeholder="e.g. Steve" autocomplete="off" />
+          </label>
+          <button class="btn btn-primary" type="submit">＋ Add</button>
+        </form>
+        <ul class="contestant-list" id="player-list"></ul>
+      </section>
+
+      <!-- SKILLS -->
+      <section class="panel" aria-labelledby="skills-heading">
+        <h3 id="skills-heading">Skills / Items <span class="pill pill-info" id="skill-pill">0</span></h3>
+        <form id="skill-form" class="inline-form" autocomplete="off">
+          <label class="field">
+            <span>Skill or item name</span>
+            <input type="text" id="skill-input" placeholder="e.g. Speed Potion" autocomplete="off" />
+          </label>
+          <button class="btn btn-primary" type="submit">＋ Add</button>
+        </form>
+        <ul class="contestant-list" id="skill-list"></ul>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- MATCHMAKING -->
+  <section class="section" id="matchmaking-section" aria-labelledby="matchmaking-heading">
+    <header class="section-head">
+      <h2 id="matchmaking-heading">Matchmaking</h2>
+      <p class="section-sub">Random draw. The number of skills must be greater than or equal to the number of players.</p>
+    </header>
+
+    <div class="panel">
+      <div class="count-bar">
+        <b id="match-player-count">0</b> players
+        <span style="color:var(--muted)">·</span>
+        <b id="match-skill-count">0</b> skills
+        <span class="pill pill-bad" id="match-status">Not ready</span>
+        <div class="match-actions">
+          <button id="btn-randomize" class="btn btn-accent btn-sm" type="button">⚄ Randomize</button>
+          <button id="btn-print" class="btn btn-ghost btn-sm" type="button" title="Opens the print dialog — choose Save as PDF">🖨 Print / PDF</button>
+        </div>
+      </div>
+
+      <p class="hint" id="match-hint"></p>
+
+      <div class="matchup-area" id="matchup-area">
+        <div class="empty-state">No draw yet. Add players and skills, then hit Randomize.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRINT AREA -->
+  <section id="print-area">
+    <h1>Player → Skill Assignment</h1>
+    <p class="print-meta" id="print-meta"></p>
+    <table class="print-table" id="print-table"></table>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p><a href="index.html">Minecraft Tournament Manager</a> · Skill Randomizer</p>
+</footer>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'mct_skill_randomizer_v1';
+
+  // ---------- DOM ----------
+  const playerForm   = document.getElementById('player-form');
+  const playerInput  = document.getElementById('player-input');
+  const playerList   = document.getElementById('player-list');
+  const playerPill   = document.getElementById('player-pill');
+
+  const skillForm    = document.getElementById('skill-form');
+  const skillInput   = document.getElementById('skill-input');
+  const skillList    = document.getElementById('skill-list');
+  const skillPill    = document.getElementById('skill-pill');
+
+  const matchPlayerCount = document.getElementById('match-player-count');
+  const matchSkillCount  = document.getElementById('match-skill-count');
+  const matchStatus      = document.getElementById('match-status');
+  const matchHint        = document.getElementById('match-hint');
+  const matchupArea      = document.getElementById('matchup-area');
+  const randomizeBtn     = document.getElementById('btn-randomize');
+  const printBtn         = document.getElementById('btn-print');
+  const resetBtn         = document.getElementById('btn-reset');
+
+  const printMeta  = document.getElementById('print-meta');
+  const printTable = document.getElementById('print-table');
+
+  // ---------- STATE ----------
+  let state = {
+    players: [],
+    skills: [],
+    matchups: [],       // [{ player, skill }]
+    randomizedAt: null  // ISO string
+  };
+
+  // ---------- UTILS ----------
+  const escapeHtml = (value) =>
+    String(value).replace(/[&<>"']/g, (ch) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[ch]));
+
+  const getInitials = (name) => {
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return '?';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  };
+
+  // ---------- PERSISTENCE ----------
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (_) { /* storage unavailable */ }
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+
+      if (Array.isArray(parsed.players)) {
+        state.players = parsed.players.filter((x) => typeof x === 'string' && x.trim());
+      }
+      if (Array.isArray(parsed.skills)) {
+        state.skills = parsed.skills.filter((x) => typeof x === 'string' && x.trim());
+      }
+      if (Array.isArray(parsed.matchups)) {
+        state.matchups = parsed.matchups.filter(
+          (m) => m && typeof m.player === 'string' && typeof m.skill === 'string'
+        );
+      }
+      if (typeof parsed.randomizedAt === 'string') {
+        state.randomizedAt = parsed.randomizedAt;
+      }
+    } catch (_) {
+      state = { players: [], skills: [], matchups: [], randomizedAt: null };
+    }
+  }
+
+  function clearMatchups() {
+    state.matchups = [];
+    state.randomizedAt = null;
+  }
+
+  function saveAndRender() {
+    saveState();
+    render();
+  }
+
+  // ---------- RENDER ----------
+  function render() {
+    renderPlayers();
+    renderSkills();
+    renderMatchups();
+    renderCounts();
+    renderPrintArea();
+  }
+
+  function renderPlayers() {
+    if (state.players.length === 0) {
+      playerList.innerHTML = '<li class="empty-state">No players yet. Add your first player.</li>';
+      return;
+    }
+    playerList.innerHTML = state.players.map((player, index) => `
+      <li class="contestant-item">
+        <span class="ci-avatar" aria-hidden="true">${escapeHtml(getInitials(player))}</span>
+        <div class="ci-info"><b>${escapeHtml(player)}</b></div>
+        <div class="ci-actions">
+          <button class="icon-btn danger" type="button"
+                  data-remove-player="${index}"
+                  aria-label="Remove player ${escapeHtml(player)}">✕</button>
+        </div>
+      </li>
+    `).join('');
+  }
+
+  function renderSkills() {
+    if (state.skills.length === 0) {
+      skillList.innerHTML = '<li class="empty-state">No skills yet. Add your first skill or item.</li>';
+      return;
+    }
+    skillList.innerHTML = state.skills.map((skill, index) => `
+      <li class="contestant-item">
+        <span class="ci-avatar" aria-hidden="true">✦</span>
+        <div class="ci-info"><b>${escapeHtml(skill)}</b></div>
+        <div class="ci-actions">
+          <button class="icon-btn danger" type="button"
+                  data-remove-skill="${index}"
+                  aria-label="Remove skill ${escapeHtml(skill)}">✕</button>
+        </div>
+      </li>
+    `).join('');
+  }
+
+  function renderMatchups() {
+    if (state.matchups.length === 0) {
+      matchupArea.innerHTML = '<div class="empty-state">No draw yet. Add players and skills, then hit Randomize.</div>';
+      return;
+    }
+
+    const extra = state.skills.length - state.players.length;
+
+    matchupArea.innerHTML = `
+      <div class="matchup-grid">
+        ${state.matchups.map((m) => `
+          <div class="matchup-card">
+            <div class="matchup-player">
+              <span class="ci-avatar" aria-hidden="true">${escapeHtml(getInitials(m.player))}</span>
+              <b>${escapeHtml(m.player)}</b>
+            </div>
+            <span class="matchup-arrow" aria-hidden="true">→</span>
+            <span class="matchup-skill">${escapeHtml(m.skill)}</span>
+          </div>
+        `).join('')}
+      </div>
+      ${extra > 0 ? `<p class="hint">${extra} extra skill${extra === 1 ? '' : 's'} not assigned.</p>` : ''}
+    `;
+  }
+
+  function renderCounts() {
+    const p = state.players.length;
+    const s = state.skills.length;
+    const valid = p > 0 && s >= p;
+
+    playerPill.textContent = String(p);
+    skillPill.textContent = String(s);
+    matchPlayerCount.textContent = String(p);
+    matchSkillCount.textContent = String(s);
+
+    randomizeBtn.disabled = !valid;
+    printBtn.disabled = state.matchups.length === 0;
+
+    if (state.matchups.length > 0) {
+      const extra = s - p;
+      matchStatus.textContent = 'Drawn';
+      matchStatus.className = 'pill pill-ok';
+      matchHint.textContent =
+        `Draw complete — every player has a skill.` +
+        (extra > 0 ? ` ${extra} extra skill${extra === 1 ? '' : 's'} not assigned.` : '') +
+        ' Re-randomize to shuffle again.';
+      matchHint.className = 'hint ok';
+      return;
+    }
+
+    if (valid) {
+      matchStatus.textContent = 'Ready';
+      matchStatus.className = 'pill pill-ok';
+      matchHint.textContent = 'Ready — each player will receive one random skill.';
+      matchHint.className = 'hint ok';
+    } else {
+      matchStatus.textContent = 'Not ready';
+      matchStatus.className = 'pill pill-bad';
+      if (p === 0) {
+        matchHint.textContent = 'Add at least one player to begin.';
+      } else {
+        matchHint.textContent = `Need at least ${p} skill${p === 1 ? '' : 's'}; add ${p - s} more.`;
+      }
+      matchHint.className = 'hint error';
+    }
+  }
+
+  function renderPrintArea() {
+    if (state.matchups.length === 0) {
+      printMeta.textContent = '';
+      printTable.innerHTML = '';
+      return;
+    }
+
+    const date = state.randomizedAt
+      ? new Date(state.randomizedAt).toLocaleString()
+      : new Date().toLocaleString();
+
+    printMeta.textContent =
+      `Draw generated: ${date} · ${state.players.length} players · ${state.skills.length} skills in pool`;
+
+    printTable.innerHTML = `
+      <thead>
+        <tr><th>Player</th><th>Skill / Item</th></tr>
+      </thead>
+      <tbody>
+        ${state.matchups.map((m) => `
+          <tr>
+            <td>${escapeHtml(m.player)}</td>
+            <td>${escapeHtml(m.skill)}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    `;
+  }
+
+  // ---------- ACTIONS ----------
+  function addPlayer(name) {
+    state.players.push(name);
+    clearMatchups();
+    saveAndRender();
+  }
+
+  function addSkill(name) {
+    state.skills.push(name);
+    clearMatchups();
+    saveAndRender();
+  }
+
+  function randomize() {
+    if (state.players.length === 0) {
+      matchHint.textContent = 'Add at least one player first.';
+      matchHint.className = 'hint error';
+      return;
+    }
+    if (state.skills.length < state.players.length) {
+      matchHint.textContent =
+        `Need at least ${state.players.length} skills; add ${state.players.length - state.skills.length} more.`;
+      matchHint.className = 'hint error';
+      return;
+    }
+
+    const pool = [...state.skills];
+    for (let i = pool.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+
+    state.matchups = state.players.map((player, index) => ({
+      player,
+      skill: pool[index]
+    }));
+    state.randomizedAt = new Date().toISOString();
+
+    saveAndRender();
+
+    // Bring the result into view on small screens
+    document.getElementById('matchmaking-section').scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    });
+  }
+
+  function resetAll() {
+    const ok = window.confirm(
+      'Reset all players, skills, and the current draw? This cannot be undone.'
+    );
+    if (!ok) return;
+
+    state = { players: [], skills: [], matchups: [], randomizedAt: null };
+    try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+    render();
+    playerInput.focus();
+  }
+
+  // ---------- EVENTS ----------
+  playerForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = playerInput.value.trim();
+    if (!name) {
+      playerInput.classList.add('invalid');
+      playerInput.focus();
+      return;
+    }
+    playerInput.classList.remove('invalid');
+    playerInput.value = '';
+    addPlayer(name);
+    playerInput.focus();
+  });
+
+  skillForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = skillInput.value.trim();
+    if (!name) {
+      skillInput.classList.add('invalid');
+      skillInput.focus();
+      return;
+    }
+    skillInput.classList.remove('invalid');
+    skillInput.value = '';
+    addSkill(name);
+    skillInput.focus();
+  });
+
+  playerInput.addEventListener('input', () => playerInput.classList.remove('invalid'));
+  skillInput.addEventListener('input', () => skillInput.classList.remove('invalid'));
+
+  playerList.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-remove-player]');
+    if (!btn) return;
+    const index = Number(btn.getAttribute('data-remove-player'));
+    if (!Number.isInteger(index) || index < 0 || index >= state.players.length) return;
+    state.players.splice(index, 1);
+    clearMatchups();
+    saveAndRender();
+  });
+
+  skillList.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-remove-skill]');
+    if (!btn) return;
+    const index = Number(btn.getAttribute('data-remove-skill'));
+    if (!Number.isInteger(index) || index < 0 || index >= state.skills.length) return;
+    state.skills.splice(index, 1);
+    clearMatchups();
+    saveAndRender();
+  });
+
+  randomizeBtn.addEventListener('click', randomize);
+
+  printBtn.addEventListener('click', () => {
+    if (state.matchups.length === 0) return;
+    window.print();
+  });
+
+  resetBtn.addEventListener('click', resetAll);
+
+  // ---------- INIT ----------
+  loadState();
+  render();
+  playerInput.focus();
+})();
+</script>
+
+</body>
+</html>
